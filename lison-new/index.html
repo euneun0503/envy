@@ -68,7 +68,7 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--bg);colo
 <div id="app" hidden><nav id="nav" aria-label="주 메뉴"></nav><main id="view" tabindex="-1"></main></div>
 <button id="fab" hidden data-a="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>AI에게 말하기</button>
 <aside id="ai" hidden aria-label="AI 입력"><header><div><h2>AI 입력</h2><p class="sub" id="aist">연결 확인 중</p></div><button class="ic" data-a="aix" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="msgs" aria-live="polite"></div>
-<form id="aif"><div class="ex" id="exs"></div><div id="vh" class="note i" role="status" hidden><b>자판의 마이크로 말해주세요</b><br>입력칸을 누르고 자판에 있는 마이크 그림을 누른 뒤 말하세요. 글자가 들어오면 화살표를 누르면 됩니다. 아이폰·아이패드는 자판 아래쪽, 갤럭시는 위쪽 줄에 있어요.</div><div id="photo" class="note i" hidden></div>
+<form id="aif"><div class="ex" id="exs"></div><div id="vh" class="note i" role="status" hidden><b>마이크가 켜지지 않았어요</b><br>주소창 옆 설정에서 이 사이트의 마이크를 허용한 뒤 다시 눌러주세요. 카카오톡 안에서 열었다면 크롬이나 사파리로 다시 열어주세요.</div><div id="photo" class="note i" hidden></div>
 <div class="comp"><textarea id="ait" rows="1" aria-label="AI에게 할 말" placeholder="무엇을 처리할까요?"></textarea><div class="crow"><button type="button" class="ic" id="phb" hidden data-a="photo" aria-label="사진 넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="wv" id="wv" role="status"><i></i><i></i><i></i><i></i><span>듣고 있어요</span></div><span class="sp"></span><button type="button" class="ic" id="mic" data-a="mic" aria-label="말로 입력"><svg class="mc" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button><button class="ic go" id="aisend" aria-label="보내기" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div><input type="file" id="phf" accept="image/*" hidden></form></aside>
 <dialog id="dlg" aria-label="입력 창"></dialog><div id="toast" role="status" hidden></div>
 <script>
@@ -207,19 +207,19 @@ function put(t){if(mute)return;heard=t.trim();$('#ait').value=(said0+' '+heard).
 function done(){clearTimeout(vt);vset('off');if(heard&&!mute){mute=true;$('#aif').requestSubmit()}}
 function can(){$('#aisend').disabled=busyAI||!($('#ait').value.trim()||photo)}
 function fabv(){$('#fab').hidden=!$('#ai').hidden||ui.v==='home'||$('#app').hidden;document.body.classList.toggle('ai',!$('#ai').hidden)}
-function keyMic(msg='자판의 마이크로 말해주세요'){$('#vh b').textContent=msg;$('#vh').hidden=false;$('#ait').focus()}
+function keyMic(msg='마이크가 켜지지 않았어요'){$('#vh b').textContent=msg;$('#vh').hidden=false}
 function stopL(){if(mr){if(mr.state==='recording')mr.stop();return}if(rec){const me=rec;if(vst==='start'){rec=null;try{me.abort()}catch{}vset('off')}else{try{me.stop()}catch{}setTimeout(()=>{if(rec===me){rec=null;done()}},1200)}}else if(dict)dict.stop().catch(()=>{});else vset('off')}
 function startSR(){let me,began=false;const quit=(msg,off)=>{if(rec!==me)return;rec=null;clearTimeout(vt);try{me.abort()}catch{}vset('off');if(off)srOff=true;if(off&&recOK())startRec();else keyMic(WEB&&off?'브라우저가 마이크를 막고 있어요. 주소창 옆에서 마이크를 허용한 뒤 다시 눌러주세요':msg)};
 try{me=rec=new SR();me.lang='ko-KR';me.interimResults=true;me.continuous=false;
-me.onstart=()=>{if(rec!==me)return;began=true;ls.set('nosr',0);$('#vh').hidden=true;vset('on');clearTimeout(vt);vt=setTimeout(()=>quit('말소리가 들어오지 않아요. 자판의 마이크로 말해주세요',true),8000)};
+me.onstart=()=>{if(rec!==me)return;began=true;ls.set('nosr',0);$('#vh').hidden=true;vset('on');clearTimeout(vt);vt=setTimeout(()=>quit('말소리가 들어오지 않아요',true),8000)};
 me.onresult=e=>{if(rec!==me)return;clearTimeout(vt);put([...e.results].map(x=>x[0].transcript).join(''));vt=setTimeout(()=>{if(rec===me)stopL()},4000)};
-me.onerror=e=>{if(e.error==='no-speech')quit('말소리를 듣지 못했어요. 다시 눌러 말하거나 자판의 마이크를 써주세요');else if(e.error!=='aborted')quit(undefined,true)};
+me.onerror=e=>{if(e.error==='no-speech')quit('말소리를 듣지 못했어요. 다시 눌러 말해주세요');else if(e.error!=='aborted')quit(undefined,true)};
 me.onend=()=>{if(rec!==me)return;rec=null;done()};vset('start');me.start();
 vt=setTimeout(()=>{if(rec!==me||began)return;if(recOK())return quit(undefined,true);vset('off');keyMic(WEB?'마이크 허용을 묻는 창이 있으면 허용을 눌러주세요':undefined);vt=setTimeout(()=>{if(rec===me&&!began){rec=null;srOff=true;ls.set('nosr',1);try{me.abort()}catch{}}},8000)},2500)}catch{rec=null;srOff=true;vset('off');keyMic()}}
 let dbase='';function startDict(){dbase='';vset('start');dict.start({language:'ko'}).catch(e=>{clearTimeout(vt);vset('off');const c=e?.code;if(c==='stopped')return;if(c==='dismissed')toast('마이크 허용을 누르면 말할 수 있어요.');else if(c==='rate_limited')toast('지금 음성 사용이 많아요. 잠시 뒤 다시 눌러주세요.');else{if(c==='unavailable'||c==='not_granted'){dict=null;srOff=c==='not_granted'||srOff}keyMic()}})}
 function bindDict(d){dict=d;const later=()=>{clearTimeout(vt);vt=setTimeout(()=>dict?.stop().catch(()=>{}),1600)};
 d.onPartial(({text})=>{if(!text)return;clearTimeout(vt);put(dbase+text)});d.onFinal(({text})=>{dbase+=text;put(dbase);later()});
-d.onState(({state,reason})=>{if(state==='listening'){vset('on');clearTimeout(vt);vt=setTimeout(()=>{if(!heard){dict?.stop().catch(()=>{});keyMic('말소리가 들어오지 않아요. 마이크를 확인하거나 자판의 마이크를 써주세요')}},9000)}else if(state==='idle'&&vst!=='off'){if(reason==='hidden'){clearTimeout(vt);vset('off')}else done()}})}
+d.onState(({state,reason})=>{if(state==='listening'){vset('on');clearTimeout(vt);vt=setTimeout(()=>{if(!heard){dict?.stop().catch(()=>{});keyMic('말소리가 들어오지 않아요')}},9000)}else if(state==='idle'&&vst!=='off'){if(reason==='hidden'){clearTimeout(vt);vset('off')}else done()}})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){A[b.dataset.a](b.dataset.v,b)}});
 document.addEventListener('input',e=>{if(e.target.dataset.i==='q'){const p=e.target.selectionStart;ui.q=e.target.value;if(!e.isComposing){render();const q=$('#q');q.focus();q.setSelectionRange(p,p)}}else if(form&&D.contains(e.target))live()});
 document.addEventListener('compositionend',e=>{if(e.target.id==='q')setTimeout(()=>{ui.q=$('#q').value;const p=ui.q.length;render();$('#q').focus();$('#q').setSelectionRange(p,p)})});
